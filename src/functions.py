@@ -591,7 +591,8 @@ def process_video(
             else:  # Stretch (default or "Stretch" explicitly)
                 scale_filter = f"scale={w}:{h}"
 
-            if detect_gpu() and SCALE_NPP:
+            # scale_npp solo funciona con scale básico, sin force_original_aspect_ratio
+            if detect_gpu() and SCALE_NPP and res_mode == "Stretch":
                 scale_filter = scale_filter.replace("scale=", "scale_npp=")
             vf_filters.append(scale_filter)
         except ValueError:
@@ -733,7 +734,7 @@ def process_video(
             str(int(quality_crf)),
         ]
         if NVENC_2PASS:
-            encoder.extend(["-2pass", "1"])
+            encoder.extend(["-multipass", "2"])
     else:
         encoder = ["-c:v", "libx264", "-preset", "fast", "-crf", str(int(quality_crf))]
 

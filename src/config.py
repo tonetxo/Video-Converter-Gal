@@ -17,7 +17,7 @@ PRESETS_FILE = Path.home() / ".video_converter_presets.json"
 NVENC_PRESET = "p1"  # Faster preset for newer GPUs
 NVENC_2PASS = True  # Better quality with 2-pass encoding
 SCALE_NPP = True  # Use NVIDIA hardware scaling
-INTERPOLATE_ALGO = "mcdeint"  # Better quality motion interpolation
+INTERPOLATE_ALGO = "mci"  # Motion compensated interpolation (best quality)
 
 # Color correction presets
 COLOR_PRESETS = {
