@@ -7,20 +7,76 @@ from pathlib import Path
 FFMPEG_PATH = shutil.which("ffmpeg")
 FFPROBE_PATH = shutil.which("ffprobe")
 CPU_CORES = multiprocessing.cpu_count()
-MAX_THREADS = min(CPU_CORES, 16)
+MAX_THREADS = min(CPU_CORES, 48)  # Optimizado para 96GB RAM
+USE_MULTIPROCESSING = True  # Usar ProcessPoolExecutor para evitar GIL
 CACHE_DIR = Path.home() / ".video_converter_cache"
 TEMP_DIR = Path(tempfile.gettempdir()) / "video_converter_temp"
 PRESETS_FILE = Path.home() / ".video_converter_presets.json"
 
+# GPU Optimization settings for RTX 5070 Ti (16GB VRAM)
+NVENC_PRESET = "p1"  # Faster preset for newer GPUs
+NVENC_2PASS = True  # Better quality with 2-pass encoding
+SCALE_NPP = True  # Use NVIDIA hardware scaling
+INTERPOLATE_ALGO = "mcdeint"  # Better quality motion interpolation
+
 # Color correction presets
 COLOR_PRESETS = {
-    "Normal": {"brightness": 0.0, "contrast": 1.0, "saturation": 1.0, "sharp": 0.0, "blur": 0.0, "gamma": 1.0},
-    "Vibrant": {"brightness": 0.02, "contrast": 1.15, "saturation": 1.25, "sharp": 0.5, "blur": 0.0, "gamma": 1.1},
-    "Soft": {"brightness": 0.05, "contrast": 0.95, "saturation": 0.9, "sharp": 0.0, "blur": 0.8, "gamma": 1.0},
-    "High Contrast": {"brightness": 0.0, "contrast": 1.25, "saturation": 1.1, "sharp": 1.0, "blur": 0.0, "gamma": 1.0},
-    "Desaturated": {"brightness": 0.0, "contrast": 1.05, "saturation": 0.7, "sharp": 0.0, "blur": 0.0, "gamma": 1.0},
-    "Warm": {"brightness": 0.03, "contrast": 1.05, "saturation": 1.15, "sharp": 0.3, "blur": 0.0, "gamma": 1.05},
-    "Cool": {"brightness": -0.02, "contrast": 1.1, "saturation": 1.05, "sharp": 0.4, "blur": 0.0, "gamma": 0.95}
+    "Normal": {
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "sharp": 0.0,
+        "blur": 0.0,
+        "gamma": 1.0,
+    },
+    "Vibrant": {
+        "brightness": 0.02,
+        "contrast": 1.15,
+        "saturation": 1.25,
+        "sharp": 0.5,
+        "blur": 0.0,
+        "gamma": 1.1,
+    },
+    "Soft": {
+        "brightness": 0.05,
+        "contrast": 0.95,
+        "saturation": 0.9,
+        "sharp": 0.0,
+        "blur": 0.8,
+        "gamma": 1.0,
+    },
+    "High Contrast": {
+        "brightness": 0.0,
+        "contrast": 1.25,
+        "saturation": 1.1,
+        "sharp": 1.0,
+        "blur": 0.0,
+        "gamma": 1.0,
+    },
+    "Desaturated": {
+        "brightness": 0.0,
+        "contrast": 1.05,
+        "saturation": 0.7,
+        "sharp": 0.0,
+        "blur": 0.0,
+        "gamma": 1.0,
+    },
+    "Warm": {
+        "brightness": 0.03,
+        "contrast": 1.05,
+        "saturation": 1.15,
+        "sharp": 0.3,
+        "blur": 0.0,
+        "gamma": 1.05,
+    },
+    "Cool": {
+        "brightness": -0.02,
+        "contrast": 1.1,
+        "saturation": 1.05,
+        "sharp": 0.4,
+        "blur": 0.0,
+        "gamma": 0.95,
+    },
 }
 
 # Language translations
@@ -106,7 +162,7 @@ translations = {
         "error_video_processing_failed": "O procesamento de vídeo fallou",
         "clear_cache": "Limpar Caché",
         "cache_cleared_message": "Caché borrada con éxito!",
-        "cache_hit_message": "Resultado atopado na caché! A operación foi instantánea."
+        "cache_hit_message": "Resultado atopado na caché! A operación foi instantánea.",
     },
     "english": {
         "title": "Video Converter Pro+ (Optimized)",
@@ -189,6 +245,6 @@ translations = {
         "error_video_processing_failed": "Video processing failed",
         "clear_cache": "Clear Cache",
         "cache_cleared_message": "Cache cleared successfully!",
-        "cache_hit_message": "Result found in cache! The operation was instantaneous."
-    }
+        "cache_hit_message": "Result found in cache! The operation was instantaneous.",
+    },
 }
